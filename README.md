@@ -10,6 +10,20 @@
 
 [安装与首次使用](GETTING_STARTED.md) · [下载最新源码 ZIP](https://github.com/a1958749/zhiyuan-rag/archive/refs/heads/main.zip) · [反馈问题](https://github.com/a1958749/zhiyuan-rag/issues)
 
+## 新增：agent-harness（从零自研的 Agent 运行时）
+
+[`agent-harness/`](agent-harness/) 是在知源之后从零写的轻量 Agent 运行时，不依赖 LangChain / LangGraph：Agent 循环、MCP 工具接入、证据式引用校验、Trace 回放和配对评测，也有网页界面和自建知识库。它和知源用同一份 FreshStack LangChain 语料、同一批 150 道留出题，单次 RAG 基线直接移植了知源的 Hybrid 检索。知源在这批题上只做了检索诊断，agent-harness 补上了答案生成和评分。
+
+| 150 道留出题（配置冻结后只跑一次） | 答案要点覆盖率 | 第二评审 |
+|---|---:|---:|
+| 单次 RAG（知源 Hybrid 检索，前 10 条） | 0.652 | 0.602 |
+| DocsGPT 原生 RAG（按源码复现） | 0.745 | 0.653 |
+| **Agent（自己决定怎么检索）** | **0.822** | **0.714** |
+
+Agent 比单次 RAG 高 +0.172，95% 区间 [+0.110, +0.236]，换一个模型做第二评审同样显著；代价是约 3.8 倍 token。
+
+[说明与复现](agent-harness/README.md) · [完整结果与失败分析](agent-harness/docs/RESULTS_TEST150.md) · [演示视频（5 分 40 秒）](agent-harness/docs/video/agent-harness-demo.mp4)
+
 ## 可以做什么
 
 | 功能 | 使用方式 |
@@ -93,6 +107,7 @@ Coverage@10 增量的 95% 配对 bootstrap 区间为 **[+3.16, +13.53] 个百分
 
 | 目录 / 文件 | 用途 |
 |---|---|
+| `agent-harness/` | 从零自研的 Agent 运行时：独立项目，自带说明、测试和演示视频 |
 | `frontend/` | 网页界面与中英文使用引导 |
 | `docsgpt/` | 后端、文档解析、入库与问答 |
 | `deployment/` | Docker、数据库与可选部署配置 |
