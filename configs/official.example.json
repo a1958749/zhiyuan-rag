@@ -1,0 +1,20 @@
+{
+  "provider": {
+    "base_url": "https://api.deepseek.com/v1",
+    "model": "deepseek-chat",
+    "api_key_env": "HARNESS_API_KEY",
+    "min_interval_seconds": 0,
+    "rate_limit_cooldown_seconds": 60,
+    "input_price_per_million": null,
+    "output_price_per_million": null
+  },
+  "retrieval": {
+    "index_path": "F:/DevSupportCopilot/devsupport/indexes/raw",
+    "embedder": "http",
+    "embedder_url": "http://127.0.0.1:8093"
+  },
+  "eval": {
+    "cooldown_seconds": 120,
+    "max_total_model_calls": 4000
+  }
+}

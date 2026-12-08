@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<title>card</title>
+<style>
+  html, body { margin: 0; height: 100%; }
+  body { font-family: "Segoe UI", "Microsoft YaHei UI", "PingFang SC", sans-serif; color: #1a1a1a;
+         background: radial-gradient(1200px 600px at 20% 10%, #eef3ff 0%, #ffffff 55%), #fff;
+         display: grid; place-items: center; }
+  .wrap { width: 1180px; opacity: 0; transform: translateY(10px); transition: opacity .7s ease, transform .7s ease; }
+  .wrap.in { opacity: 1; transform: none; }
+  .logo { display: inline-flex; align-items: center; gap: 14px; color: #2a5bd7; font-weight: 700; font-size: 22px; }
+  h1 { font-size: 64px; margin: 18px 0 8px; letter-spacing: -0.5px; }
+  .sub { font-size: 26px; color: #4a4a4a; margin: 0 0 34px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 10px; }
+  .chip { border: 1px solid #d7deea; background: #fff; border-radius: 999px; padding: 8px 16px; font-size: 18px; color: #333; }
+  .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 8px; }
+  .fact { border: 1px solid #e3e7ef; border-radius: 12px; padding: 18px 20px; background: #fff; }
+  .fact b { display: block; font-size: 30px; color: #2a5bd7; margin-bottom: 6px; }
+  .fact span { font-size: 18px; color: #444; }
+  .foot { margin-top: 28px; font-size: 17px; color: #666; }
+  code { font-family: "Cascadia Mono", Consolas, monospace; font-size: .95em; background: #f2f4f8; padding: 1px 6px; border-radius: 4px; }
+</style>
+</head>
+<body>
+<div class="wrap" id="wrap"></div>
+<script>
+const LOGO = '<svg viewBox="0 0 24 24" width="34" height="34"><path fill="currentColor" d="M12 2l8.66 5v10L12 22l-8.66-5V7z" opacity=".18"/><path fill="none" stroke="currentColor" stroke-width="1.8" d="M12 2l8.66 5v10L12 22l-8.66-5V7zM12 22V12m0 0L3.34 7M12 12l8.66-5"/></svg>';
+const kind = new URLSearchParams(location.search).get('k');
+const wrap = document.getElementById('wrap');
+if (kind === 'end') {
+  wrap.innerHTML = `<div class="logo">${LOGO}agent-harness</div><h1>谢谢观看</h1>
+    <div class="facts">
+      <div class="fact"><b>0.65 → 0.82</b><span>答案要点覆盖率：单次 RAG → Agent（150 道留出题，两个评审都显著）</span></div>
+      <div class="fact"><b>+0.08</b><span>高于 DocsGPT 原生 RAG 的复现，且每条结论都有校验过的引用</span></div>
+      <div class="fact"><b>3.8× token</b><span>Agent 的代价；上下文压缩省 26% token，质量不变</span></div>
+      <div class="fact"><b>114 个测试</b><span>离线运行，含真实 MCP 子进程；每次运行可确定性回放</span></div>
+    </div>
+    <div class="foot">完整结果与失败分析：<code>docs/RESULTS_TEST150.md</code>　·　操作手册：<code>docs/PROGRESS.md</code></div>`;
+} else {
+  wrap.innerHTML = `<div class="logo">${LOGO}agent-harness</div><h1>从零自研的轻量 Agent 运行时</h1>
+    <p class="sub">技术文档问答 · 不依赖 LangChain / LangGraph 等 Agent 框架</p>
+    <div class="chips">${['Agent 循环', 'MCP 工具接入', '混合检索', '上下文工程', '权限护栏', '证据式引用校验', 'Trace 回放', '配对评测 + 两个评审', '自建知识库']
+      .map((t) => `<span class="chip">${t}</span>`).join('')}</div>`;
+}
+requestAnimationFrame(() => requestAnimationFrame(() => wrap.classList.add('in')));
+window.__ready = true;
+</script>
+</body>
+</html>

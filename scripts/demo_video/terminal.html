@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<title>PowerShell</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #1f1f1f; }
+  body { font-family: "Cascadia Mono", "Cascadia Code", Consolas, "Microsoft YaHei UI", monospace; }
+  .win { position: absolute; inset: 0; display: flex; flex-direction: column; background: #0c0c0c; }
+  .bar { height: 40px; background: #202020; display: flex; align-items: flex-end; padding-left: 10px; flex: none;
+         font-family: "Segoe UI", "Microsoft YaHei UI", sans-serif; }
+  .tab { background: #0c0c0c; color: #e6e6e6; font-size: 13px; padding: 0 16px; height: 32px; display: flex;
+         align-items: center; gap: 8px; border-radius: 8px 8px 0 0; }
+  .tab .ico { width: 14px; height: 14px; border-radius: 3px; background: #2a5bd7; color: #fff; font-size: 10px;
+              display: grid; place-items: center; font-weight: 700; }
+  .ctrls { margin-left: auto; align-self: stretch; display: flex; color: #bbb; font-size: 14px; }
+  .ctrls span { width: 46px; display: grid; place-items: center; }
+  .badge { position: absolute; top: 52px; right: 24px; background: #2a5bd7; color: #fff; font: 600 15px "Segoe UI",
+           "Microsoft YaHei UI", sans-serif; padding: 6px 12px; border-radius: 6px; opacity: 0; transition: opacity .25s; }
+  .badge.show { opacity: 1; }
+  .screen { flex: 1; overflow: hidden; padding: 14px 18px; color: #cccccc; font-size: 16px; line-height: 1.45; }
+  .screen pre { margin: 0; white-space: pre-wrap; word-break: break-all; font: inherit; }
+  .ps { color: #cccccc; }
+  .cmd { color: #ffffff; }
+  .cmd .exe { color: #f9f1a5; }
+  .cmd .str { color: #61d6d6; }
+  .cmd .flag { color: #a0a0a0; }
+  .cursor { display: inline-block; width: .6em; height: 1.15em; vertical-align: -0.2em; background: #cccccc;
+            animation: blink 1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .dim { color: #8a8a8a; }
+  .ok { color: #16c60c; }
+  .note { color: #8a8a8a; font-style: italic; }
+</style>
+</head>
+<body>
+<div class="win">
+  <div class="bar"><div class="tab"><span class="ico">&gt;_</span>Windows PowerShell</div>
+    <div class="ctrls"><span>&#x2014;</span><span>&#x25A1;</span><span>&#x2715;</span></div></div>
+  <div class="screen" id="screen"><pre id="out"></pre></div>
+</div>
+<div class="badge" id="badge"></div>
+<script>
+const SESSIONS = {
+  s02_serve: [{ file: 'serve', live: true }],
+  s06_cli: [{ file: 'ingest' }, { file: 'ask_kb', maxGap: 1.2 }],
+  s07_eval: [{ file: 'eval', cutAfterSummary: true, maxGap: 0.9 }, { file: 'report', maxLines: 26, note: '（后面还有配对比较和评审一致性，省略）' }],
+  s08_replay: [{ file: 'replay' }, { file: 'pytest', maxGap: 1.0 }],
+};
+const PROMPT = 'PS F:\\agent-harness> ';
+const out = document.getElementById('out');
+const screen = document.getElementById('screen');
+const badge = document.getElementById('badge');
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+window.__cues = [];
+const cue = (name) => window.__cues.push({ name, t: Date.now() / 1000 });
+let narr = {};            // cue -> narration seconds (set by the recorder)
+let lastCue = { name: null, t: 0 };
+async function mark(name) {
+  // keep the previous cue's narration from being talked over, then mark this one
+  if (lastCue.name && narr[lastCue.name]) {
+    const wait = narr[lastCue.name] + 0.5 - (Date.now() / 1000 - lastCue.t);
+    if (wait > 0) await sleep(wait * 1000);
+  }
+  cue(name); lastCue = { name, t: Date.now() / 1000 };
+}
+
+function esc(s) { return s.replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c])); }
+function colorCmd(text) {
+  // light PSReadLine-like colouring: executable yellow, quoted strings cyan, flags grey.
+  // Tokenise the raw text first, so the markup we add is never matched again.
+  const parts = [];
+  const re = /"[^"]*"?|\s+|[^\s"]+/g;
+  let m, first = true;
+  while ((m = re.exec(text))) {
+    const tok = m[0];
+    if (/^\s+$/.test(tok)) { parts.push(tok); continue; }
+    let cls = '';
+    if (first) cls = 'exe';
+    else if (tok.startsWith('"')) cls = 'str';
+    else if (/^--?[a-z]/.test(tok)) cls = 'flag';
+    first = false;
+    parts.push(cls ? `<span class="${cls}">${esc(tok)}</span>` : esc(tok));
+  }
+  return parts.join('');
+}
+function append(html) { out.insertAdjacentHTML('beforeend', html); screen.scrollTop = screen.scrollHeight; }
+function cursorOn() { append('<span class="cursor" id="cur"></span>'); }
+function cursorOff() { const c = document.getElementById('cur'); if (c) c.remove(); }
+function fmtDur(s) { return s >= 60 ? `${Math.floor(s / 60)} 分 ${Math.round(s % 60)} 秒` : `${s.toFixed(1)} 秒`; }
+
+async function typeCommand(text) {
+  cursorOff();
+  append(`<span class="cmd" id="typing"></span>`);   // the prompt is already on screen
+  const span = document.getElementById('typing');
+  cursorOn();
+  let typed = '';
+  for (const ch of text) {
+    typed += ch;
+    span.innerHTML = colorCmd(typed);
+    screen.scrollTop = screen.scrollHeight;
+    await sleep(22 + Math.random() * 38);
+  }
+  span.removeAttribute('id');
+  await sleep(350);
+  cursorOff();
+  append('\n');
+}
+
+async function playOutput(spec, data) {
+  let lines = data.lines;
+  if (spec.cutAfterSummary) {
+    const open = lines.findIndex((l) => l.text === '{');
+    const i = lines.findIndex((l, k) => k > open && /^\s*"cost":/.test(l.text));
+    if (open >= 0 && i >= 0) lines = lines.slice(0, i + 1).concat([{ t: lines[i].t, text: '  …（完整摘要和报告写进 runs\\demo-eval，这里省略）', note: true }]);
+  }
+  if (spec.maxLines && lines.length > spec.maxLines) {
+    lines = lines.slice(0, spec.maxLines).concat([{ t: lines[spec.maxLines - 1].t, text: spec.note || '…', note: true }]);
+  }
+  const maxGap = spec.maxGap ?? 1.5;
+  let prev = 0, played = 0;
+  const real = data.duration ?? (lines.length ? lines[lines.length - 1].t : 0);
+  const planned = lines.reduce((acc, l) => { const g = Math.min(Math.max(l.t - acc.p, 0), maxGap); return { p: l.t, s: acc.s + g }; }, { p: 0, s: 0 }).s;
+  if (real - planned > 4) { badge.textContent = `⏩ 加速播放 · 实际用时 ${fmtDur(real)}`; badge.classList.add('show'); }
+  for (const l of lines) {
+    const gap = Math.min(Math.max(l.t - prev, 0), maxGap);
+    prev = l.t;
+    if (gap > 0.02) await sleep(gap * 1000);
+    played += gap;
+    const cls = l.note ? 'note' : (/passed|"matched": true|status=answered|citation check: passed/.test(l.text) ? 'ok' : '');
+    append((cls ? `<span class="${cls}">` : '') + esc(l.text) + (cls ? '</span>' : '') + '\n');
+  }
+  badge.classList.remove('show');
+}
+
+window.__play = async (sessionId, narration) => {
+  narr = narration || {};
+  const specs = SESSIONS[sessionId];
+  out.innerHTML = '';
+  append(`<span class="dim">Windows PowerShell\n</span>\n<span class="ps">${esc(PROMPT)}</span>`);
+  cursorOn();
+  await sleep(500);
+  for (let i = 0; i < specs.length; i++) {
+    const spec = specs[i];
+    const data = await (await fetch(`/demo/out/term/${spec.file}.json`, { cache: 'no-store' })).json();
+    await mark(`cmd${i}`);
+    await typeCommand(data.display);
+    await playOutput(spec, data);
+    await mark(`done${i}`);
+    if (spec.live) { cursorOn(); }
+    else { append(`<span class="ps">${esc(PROMPT)}</span>`); cursorOn(); }
+    await sleep(600);
+  }
+  // let the last narration finish over a still frame
+  const wait = (narr[lastCue.name] || 0) + 0.6 - (Date.now() / 1000 - lastCue.t);
+  if (wait > 0) await sleep(wait * 1000);
+  return window.__cues;
+};
+window.__ready = true;
+</script>
+</body>
+</html>

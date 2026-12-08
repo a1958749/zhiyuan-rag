@@ -1,0 +1,40 @@
+{
+  "provider": {
+    "base_url": "https://www.xiaoyaoapi.com/v1",
+    "model": "deepseek-v4-pro",
+    "api_key_env": "HARNESS_API_KEY",
+    "timeout_seconds": 120,
+    "retries": 1,
+    "min_interval_seconds": 65,
+    "pacing_state_path": "runs/relay-pacing.json",
+    "rate_limit_cooldown_seconds": 1800,
+    "temperature": 0,
+    "max_output_tokens": 2048,
+    "extra_body": {}
+  },
+  "agent": {
+    "max_steps": 6,
+    "max_tool_calls": 8,
+    "context_budget_tokens": 24000,
+    "tool_result_max_tokens": 3000,
+    "compaction": "mask",
+    "permission_mode": "read-only"
+  },
+  "retrieval": {
+    "index_path": "F:/DevSupportCopilot/devsupport/indexes/raw",
+    "embedder": "http",
+    "embedder_url": "http://127.0.0.1:8093"
+  },
+  "eval": {
+    "queries_path": "F:/DevSupportCopilot/devsupport/data/queries.parquet",
+    "split_path": "F:/DevSupportCopilot/devsupport/reports/split.json",
+    "output_dir": "runs",
+    "baseline_top_k": 10,
+    "baseline_pack_tokens": 4000,
+    "judge": true,
+    "max_total_model_calls": 1500,
+    "cooldown_seconds": 1800,
+    "max_cooldowns": 8
+  },
+  "trace_dir": "runs/traces"
+}

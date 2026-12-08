@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 454" width="960" height="454" role="img" aria-labelledby="t d">
+<title id="t">Agent 相对单次 RAG 的提升</title><desc id="d">150 道题，同一批题目配对比较；点是平均差值，横线是 95% bootstrap 区间；主评审 deepseek-v4-pro，第二评审 deepseek-v4.1-flash</desc>
+<style>
+  .surface { fill: #ffffff; }
+  .ink { fill: #191919; }
+  .ink2 { fill: #666666; }
+  .grid { stroke: #e7e7e7; stroke-width: 1; }
+  .axis { stroke: #c2c2c2; stroke-width: 1; }
+  .s1 { fill: #257de0; } .s1l { stroke: #257de0; }
+  .s2 { fill: #f47230; } .s2l { stroke: #f47230; }
+  .bar { fill: #6a4ce2; }
+  .ring { stroke: #ffffff; stroke-width: 2; }
+  text { font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif; }
+  .num { font-variant-numeric: tabular-nums; }
+  @media (prefers-color-scheme: dark) {
+    .surface { fill: #191919; }
+    .ink { fill: #efefef; }
+    .ink2 { fill: #9c9c9c; }
+    .grid { stroke: #303030; }
+    .axis { stroke: #474747; }
+    .s1 { fill: #338ced; } .s1l { stroke: #338ced; }
+    .s2 { fill: #e76624; } .s2l { stroke: #e76624; }
+    .bar { fill: #9887ef; }
+    .ring { stroke: #191919; }
+  }
+</style>
+<rect class="surface" x="0" y="0" width="960" height="454" rx="8"/>
+<text class="ink" x="24" y="34" font-size="18" font-weight="600">Agent 相对单次 RAG 的提升</text>
+<text class="ink2" x="24" y="56" font-size="13">150 道题，同一批题目配对比较；点是平均差值，横线是 95% bootstrap 区间；主评审 deepseek-v4-pro，第二评审 deepseek-v4.1-flash</text>
+<text class="ink" x="214" y="86" font-size="13" font-weight="600">答案要点覆盖率：相对 R0 的配对差值</text>
+<text class="ink" x="690" y="86" font-size="13" font-weight="600">每题 token（输入 + 输出）</text>
+<circle class="s1" cx="214" cy="100" r="4.5"/><text class="ink2" x="223" y="104" font-size="12">主评审</text>
+<path class="s2" d="M284 94 l5.5 5.5 l-5.5 5.5 l-5.5 -5.5z"/><text class="ink2" x="294" y="104" font-size="12">第二评审（另一模型）</text>
+<line class="grid" x1="214.0" y1="116" x2="214.0" y2="392"/>
+<text class="ink2 num" x="214.0" y="410" font-size="11" text-anchor="middle">−0.1</text>
+<line class="axis" x1="309.5" y1="116" x2="309.5" y2="392"/>
+<text class="ink2 num" x="309.5" y="410" font-size="11" text-anchor="middle">0</text>
+<line class="grid" x1="405.0" y1="116" x2="405.0" y2="392"/>
+<text class="ink2 num" x="405.0" y="410" font-size="11" text-anchor="middle">+0.1</text>
+<line class="grid" x1="500.5" y1="116" x2="500.5" y2="392"/>
+<text class="ink2 num" x="500.5" y="410" font-size="11" text-anchor="middle">+0.2</text>
+<line class="grid" x1="596.0" y1="116" x2="596.0" y2="392"/>
+<text class="ink2 num" x="596.0" y="410" font-size="11" text-anchor="middle">+0.3</text>
+<line class="axis" x1="690.0" y1="116" x2="690.0" y2="392"/>
+<text class="ink2 num" x="690.0" y="410" font-size="11" text-anchor="middle">0</text>
+<line class="grid" x1="760.0" y1="116" x2="760.0" y2="392"/>
+<text class="ink2 num" x="760.0" y="410" font-size="11" text-anchor="middle">10K</text>
+<line class="grid" x1="830.0" y1="116" x2="830.0" y2="392"/>
+<text class="ink2 num" x="830.0" y="410" font-size="11" text-anchor="middle">20K</text>
+<line class="grid" x1="900.0" y1="116" x2="900.0" y2="392"/>
+<text class="ink2 num" x="900.0" y="410" font-size="11" text-anchor="middle">30K</text>
+<text class="ink" x="24" y="137.0" font-size="13" font-weight="600">A2</text>
+<text class="ink2" x="24" y="153.0" font-size="11.5">Agent · 3 个检索工具</text>
+<g><title>A2 − R0（主评审）：+0.172，95% 区间 [+0.110, +0.236]，n = 149</title><line class="s1l" x1="414.4" y1="132.0" x2="534.5" y2="132.0" stroke-width="2" stroke-linecap="round"/>
+<circle class="s1 ring" cx="473.8" cy="132.0" r="5"/>
+<rect x="414.4" y="124.0" width="120.1" height="16" fill="transparent"/></g>
+<text class="ink2 num" x="542.5" y="136.0" font-size="11.5">+0.172</text>
+<g><title>A2 − R0（第二评审）：+0.114，95% 区间 [+0.057, +0.175]，n = 149</title><line class="s2l" x1="364.2" y1="146.0" x2="476.3" y2="146.0" stroke-width="2" stroke-linecap="round"/>
+<path class="s2 ring" d="M418.5 139.5 l6.5 6.5 l-6.5 6.5 l-6.5 -6.5z"/>
+<rect x="364.2" y="138.0" width="112.1" height="16" fill="transparent"/></g>
+<g><title>A2：平均每题 26,415 token</title><path class="bar" d="M690 131.0 H870.9 Q874.9 131.0 874.9 135.0 V143.0 Q874.9 147.0 870.9 147.0 H690 Z"/></g>
+<text class="ink2 num" x="880.9" y="143.0" font-size="11.5">26.4K</text>
+<text class="ink" x="24" y="183.0" font-size="13" font-weight="600">A1</text>
+<text class="ink2" x="24" y="199.0" font-size="11.5">Agent · 只用混合检索</text>
+<g><title>A1 − R0（主评审）：+0.126，95% 区间 [+0.063, +0.193]，n = 150</title><line class="s1l" x1="369.6" y1="178.0" x2="493.7" y2="178.0" stroke-width="2" stroke-linecap="round"/>
+<circle class="s1 ring" cx="430.1" cy="178.0" r="5"/>
+<rect x="369.6" y="170.0" width="124.2" height="16" fill="transparent"/></g>
+<text class="ink2 num" x="501.7" y="182.0" font-size="11.5">+0.126</text>
+<g><title>A1 − R0（第二评审）：+0.122，95% 区间 [+0.059, +0.186]，n = 150</title><line class="s2l" x1="365.8" y1="192.0" x2="486.7" y2="192.0" stroke-width="2" stroke-linecap="round"/>
+<path class="s2 ring" d="M425.9 185.5 l6.5 6.5 l-6.5 6.5 l-6.5 -6.5z"/>
+<rect x="365.8" y="184.0" width="120.9" height="16" fill="transparent"/></g>
+<g><title>A1：平均每题 26,311 token</title><path class="bar" d="M690 177.0 H870.2 Q874.2 177.0 874.2 181.0 V189.0 Q874.2 193.0 870.2 193.0 H690 Z"/></g>
+<text class="ink2 num" x="880.2" y="189.0" font-size="11.5">26.3K</text>
+<text class="ink" x="24" y="229.0" font-size="13" font-weight="600">A2-tight</text>
+<text class="ink2" x="24" y="245.0" font-size="11.5">A2 · 上下文预算 8k</text>
+<g><title>A2-tight − R0（主评审）：+0.172，95% 区间 [+0.109, +0.236]，n = 150</title><line class="s1l" x1="413.7" y1="224.0" x2="535.0" y2="224.0" stroke-width="2" stroke-linecap="round"/>
+<circle class="s1 ring" cx="474.0" cy="224.0" r="5"/>
+<rect x="413.7" y="216.0" width="121.3" height="16" fill="transparent"/></g>
+<text class="ink2 num" x="543.0" y="228.0" font-size="11.5">+0.172</text>
+<g><title>A2-tight − R0（第二评审）：+0.075，95% 区间 [+0.012, +0.136]，n = 150</title><line class="s2l" x1="321.4" y1="238.0" x2="439.0" y2="238.0" stroke-width="2" stroke-linecap="round"/>
+<path class="s2 ring" d="M381.3 231.5 l6.5 6.5 l-6.5 6.5 l-6.5 -6.5z"/>
+<rect x="321.4" y="230.0" width="117.6" height="16" fill="transparent"/></g>
+<g><title>A2-tight：平均每题 19,429 token</title><path class="bar" d="M690 223.0 H822.0 Q826.0 223.0 826.0 227.0 V235.0 Q826.0 239.0 822.0 239.0 H690 Z"/></g>
+<text class="ink2 num" x="832.0" y="235.0" font-size="11.5">19.4K</text>
+<text class="ink" x="24" y="275.0" font-size="13" font-weight="600">R0-wide</text>
+<text class="ink2" x="24" y="291.0" font-size="11.5">单次 RAG · 读 12k token</text>
+<g><title>R0-wide − R0（主评审）：+0.072，95% 区间 [+0.012, +0.132]，n = 149</title><line class="s1l" x1="321.4" y1="270.0" x2="435.9" y2="270.0" stroke-width="2" stroke-linecap="round"/>
+<circle class="s1 ring" cx="378.7" cy="270.0" r="5"/>
+<rect x="321.4" y="262.0" width="114.5" height="16" fill="transparent"/></g>
+<text class="ink2 num" x="443.9" y="274.0" font-size="11.5">+0.072</text>
+<g><title>R0-wide − R0（第二评审）：+0.026，95% 区间 [−0.032, +0.082]，n = 149</title><line class="s2l" x1="279.0" y1="284.0" x2="388.1" y2="284.0" stroke-width="2" stroke-linecap="round"/>
+<path class="s2 ring" d="M334.6 277.5 l6.5 6.5 l-6.5 6.5 l-6.5 -6.5z"/>
+<rect x="279.0" y="276.0" width="109.1" height="16" fill="transparent"/></g>
+<g><title>R0-wide：平均每题 18,456 token</title><path class="bar" d="M690 269.0 H815.2 Q819.2 269.0 819.2 273.0 V281.0 Q819.2 285.0 815.2 285.0 H690 Z"/></g>
+<text class="ink2 num" x="825.2" y="281.0" font-size="11.5">18.5K</text>
+<text class="ink" x="24" y="321.0" font-size="13" font-weight="600">R0</text>
+<text class="ink2" x="24" y="337.0" font-size="11.5">单次 RAG（基线）</text>
+<text class="ink2" x="317.5" y="327.0" font-size="11.5">基线（差值 = 0）</text>
+<g><title>R0：平均每题 6,908 token</title><path class="bar" d="M690 315.0 H734.4 Q738.4 315.0 738.4 319.0 V327.0 Q738.4 331.0 734.4 331.0 H690 Z"/></g>
+<text class="ink2 num" x="744.4" y="327.0" font-size="11.5">6.9K</text>
+<text class="ink" x="24" y="367.0" font-size="13" font-weight="600">D0</text>
+<text class="ink2" x="24" y="383.0" font-size="11.5">DocsGPT 原生 RAG（复现）</text>
+<g><title>D0 − R0（主评审）：+0.094，95% 区间 [+0.031, +0.157]，n = 150</title><line class="s1l" x1="339.0" y1="362.0" x2="459.2" y2="362.0" stroke-width="2" stroke-linecap="round"/>
+<circle class="s1 ring" cx="398.8" cy="362.0" r="5"/>
+<rect x="339.0" y="354.0" width="120.2" height="16" fill="transparent"/></g>
+<text class="ink2 num" x="467.2" y="366.0" font-size="11.5">+0.094</text>
+<g><title>D0 − R0（第二评审）：+0.051，95% 区间 [−0.014, +0.114]，n = 150</title><line class="s2l" x1="296.0" y1="376.0" x2="418.5" y2="376.0" stroke-width="2" stroke-linecap="round"/>
+<path class="s2 ring" d="M358.2 369.5 l6.5 6.5 l-6.5 6.5 l-6.5 -6.5z"/>
+<rect x="296.0" y="368.0" width="122.5" height="16" fill="transparent"/></g>
+<g><title>D0：平均每题 8,080 token</title><path class="bar" d="M690 361.0 H742.6 Q746.6 361.0 746.6 365.0 V373.0 Q746.6 377.0 742.6 377.0 H690 Z"/></g>
+<text class="ink2 num" x="752.6" y="373.0" font-size="11.5">8.1K</text>
+</svg>
