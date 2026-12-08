@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>agent-harness</title>
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('harness.theme');
+        if (t === 'dark' || (!t && matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.classList.add('dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <span class="logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M12 2l8.66 5v10L12 22l-8.66-5V7z" opacity=".18"/><path fill="none" stroke="currentColor" stroke-width="1.8" d="M12 2l8.66 5v10L12 22l-8.66-5V7zM12 22V12m0 0L3.34 7M12 12l8.66-5"/></svg>
+        </span>
+        <span class="brand-name">agent-harness</span>
+        <button class="icon-btn only-mobile" id="close-sidebar" aria-label="收起侧栏">
+          <svg viewBox="0 0 24 24" width="18" height="18"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <button class="new-chat" id="new-chat">
+        <svg viewBox="0 0 24 24" width="16" height="16"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        新建对话
+      </button>
+      <div class="side-label">知识库</div>
+      <div class="kb-box">
+        <select class="kb-select" id="kb-select" aria-label="选择知识库"></select>
+        <button class="kb-upload" id="kb-upload" type="button" title="选择自己的文件（md / txt / py / html …），在本机建索引">
+          <svg viewBox="0 0 24 24" width="15" height="15"><path d="M12 16V4M7 9l5-5 5 5M5 20h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          上传文件建库
+        </button>
+        <input type="file" id="kb-file" multiple hidden />
+        <form class="kb-name" id="kb-name" hidden>
+          <div class="kb-picked" id="kb-picked"></div>
+          <label class="kb-name-label" for="kb-name-input">知识库名称</label>
+          <input class="kb-name-input" id="kb-name-input" maxlength="40" autocomplete="off" spellcheck="false"
+                 placeholder="my-docs" />
+          <div class="kb-name-hint">字母、数字、. _ -；同名会追加文件并重建</div>
+          <div class="kb-name-actions">
+            <button type="submit" class="kb-go" id="kb-go">建库</button>
+            <button type="button" class="kb-cancel" id="kb-cancel">取消</button>
+          </div>
+        </form>
+        <div class="kb-status" id="kb-status" hidden></div>
+      </div>
+      <div class="side-label">历史</div>
+      <nav class="history" id="history"></nav>
+      <div class="side-footer">
+        <div class="model-line" id="model-line">连接中…</div>
+        <div class="side-actions">
+          <button class="icon-btn" id="theme-toggle" aria-label="切换主题" title="切换亮色 / 暗色">
+            <svg class="sun" viewBox="0 0 24 24" width="18" height="18"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <svg class="moon" viewBox="0 0 24 24" width="18" height="18"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+          </button>
+          <button class="icon-btn" id="clear-history" aria-label="清空历史" title="清空历史">
+            <svg viewBox="0 0 24 24" width="18" height="18"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="icon-btn only-mobile" id="open-sidebar" aria-label="打开侧栏">
+          <svg viewBox="0 0 24 24" width="20" height="20"><rect x="3" y="4" width="18" height="16" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M9 4v16" stroke="currentColor" stroke-width="1.8"/></svg>
+        </button>
+        <div class="topbar-title" id="topbar-title"></div>
+        <div class="ledger" id="ledger" title="本次服务启动以来的累计调用"></div>
+      </header>
+
+      <div class="scroll" id="scroll">
+        <section class="hero" id="hero">
+          <h1 id="hero-title">有什么想问 LangChain 的？</h1>
+          <p class="hero-sub">Agent 会自己决定检索什么、查几次，答案中的每个引用都必须来自它实际读过的文档。</p>
+          <div class="examples" id="examples"></div>
+        </section>
+        <div class="thread" id="thread"></div>
+      </div>
+
+      <div class="composer-wrap">
+        <div class="banner" id="banner" hidden></div>
+        <form class="composer" id="composer">
+          <textarea id="input" rows="1" placeholder="输入问题，Enter 发送，Shift+Enter 换行" autocomplete="off"></textarea>
+          <div class="composer-row">
+            <div class="cond-picker" id="cond-picker" role="radiogroup" aria-label="运行条件"></div>
+            <button type="submit" class="send" id="send" aria-label="发送">
+              <svg class="arrow" viewBox="0 0 24 24" width="18" height="18"><path d="M12 19V5M5 12l7-7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span class="spinner" aria-hidden="true"></span>
+            </button>
+          </div>
+        </form>
+        <div class="composer-hint" id="cond-hint"></div>
+      </div>
+    </main>
+
+    <aside class="drawer" id="drawer" aria-hidden="true">
+      <div class="drawer-head">
+        <div class="drawer-title">
+          <div class="drawer-kicker">证据原文</div>
+          <div class="drawer-id" id="drawer-id"></div>
+        </div>
+        <button class="icon-btn" id="drawer-close" aria-label="关闭">
+          <svg viewBox="0 0 24 24" width="18" height="18"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <a class="drawer-source" id="drawer-source" target="_blank" rel="noopener noreferrer"></a>
+      <pre class="drawer-body" id="drawer-body"></pre>
+      <button class="ghost-btn" id="drawer-more" hidden>继续读取</button>
+    </aside>
+    <div class="scrim" id="scrim"></div>
+  </div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,45 @@
+{
+  "provider": {
+    "base_url": "https://88token.cc/v1",
+    "model": "deepseek-v4-pro",
+    "api_key_env": "HARNESS_API_KEY",
+    "timeout_seconds": 120,
+    "retries": 2,
+    "min_interval_seconds": 0,
+    "pacing_state_path": "runs/88token-pacing.json",
+    "rate_limit_cooldown_seconds": 600,
+    "temperature": 0,
+    "max_output_tokens": 4096,
+    "extra_body": {
+      "thinking": {
+        "type": "disabled"
+      }
+    }
+  },
+  "agent": {
+    "max_steps": 6,
+    "max_tool_calls": 8,
+    "context_budget_tokens": 24000,
+    "tool_result_max_tokens": 3000,
+    "compaction": "mask",
+    "permission_mode": "read-only"
+  },
+  "retrieval": {
+    "index_path": "F:/DevSupportCopilot/devsupport/indexes/raw",
+    "embedder": "http",
+    "embedder_url": "http://127.0.0.1:8093"
+  },
+  "eval": {
+    "queries_path": "F:/DevSupportCopilot/devsupport/data/queries.parquet",
+    "split_path": "F:/DevSupportCopilot/devsupport/reports/split.json",
+    "output_dir": "runs",
+    "baseline_top_k": 10,
+    "baseline_pack_tokens": 4000,
+    "judge": true,
+    "max_total_model_calls": 1500,
+    "cooldown_seconds": 600,
+    "max_cooldowns": 8,
+    "second_judge_model": "deepseek-v4.1-flash"
+  },
+  "trace_dir": "runs/traces"
+}

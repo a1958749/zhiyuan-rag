@@ -1,0 +1,28 @@
+{
+  "provider": {
+    "base_url": "https://www.xiaoyaoapi.com/v1",
+    "model": "deepseek-v4-pro",
+    "api_key_env": "HARNESS_API_KEY",
+    "min_interval_seconds": 65,
+    "pacing_state_path": "runs/relay-pacing.json"
+  },
+  "agent": {
+    "permission_mode": "ask",
+    "max_steps": 8
+  },
+  "retrieval": {
+    "index_path": "F:/DevSupportCopilot/devsupport/indexes/raw",
+    "embedder": "http",
+    "embedder_url": "http://127.0.0.1:8093"
+  },
+  "mcp_servers": [
+    {
+      "name": "fs",
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-filesystem", "F:/agent-harness/docs"],
+      "enabled": false
+    }
+  ],
+  "prompts": {},
+  "workspace": "."
+}
